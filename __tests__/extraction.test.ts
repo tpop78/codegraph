@@ -33,6 +33,8 @@ function cleanupTempDir(dir: string): void {
 describe('Language Detection', () => {
   it('should detect TypeScript files', () => {
     expect(detectLanguage('src/index.ts')).toBe('typescript');
+    expect(detectLanguage('src/server.mts')).toBe('typescript');
+    expect(detectLanguage('src/server.cts')).toBe('typescript');
     expect(detectLanguage('components/Button.tsx')).toBe('tsx');
   });
 
@@ -3081,6 +3083,20 @@ describe('Directory Exclusion', () => {
     expect(files.length).toBe(1);
     expect(files[0]).toBe('src/components/Button.tsx');
     expect(files[0]).not.toContain('\\');
+  });
+
+  it('should include explicit TypeScript module extensions during scanning', () => {
+    const srcDir = path.join(tempDir, 'src');
+    fs.mkdirSync(srcDir, { recursive: true });
+    fs.writeFileSync(path.join(srcDir, 'server.mts'), 'export const server = true;');
+    fs.writeFileSync(path.join(srcDir, 'worker.cts'), 'export const worker = true;');
+
+    const files = scanDirectory(tempDir);
+
+    expect(files).toEqual(expect.arrayContaining([
+      'src/server.mts',
+      'src/worker.cts',
+    ]));
   });
 });
 

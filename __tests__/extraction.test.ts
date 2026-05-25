@@ -2923,6 +2923,27 @@ export function multiply(a: number, b: number): number {
     cg.close();
   });
 
+  it('should index TypeScript ESM files with .mts extension', async () => {
+    const srcDir = path.join(tempDir, 'src');
+    fs.mkdirSync(srcDir);
+
+    fs.writeFileSync(
+      path.join(srcDir, 'server.mts'),
+      `export function esmHandler() { return 1; }`
+    );
+
+    const cg = CodeGraph.initSync(tempDir);
+    const result = await cg.indexAll();
+
+    expect(result.success).toBe(true);
+    expect(result.filesIndexed).toBe(1);
+
+    const nodes = cg.getNodesInFile('src/server.mts');
+    expect(nodes.some((n) => n.name === 'esmHandler')).toBe(true);
+
+    cg.close();
+  });
+
   it('should track file hashes for incremental updates', async () => {
     // Create initial file
     const srcDir = path.join(tempDir, 'src');

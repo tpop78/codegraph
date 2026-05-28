@@ -242,10 +242,8 @@ export class FileWatcher {
 
   /** Our own dirs are always ignored, regardless of .gitignore. */
   private isAlwaysIgnored(rel: string): boolean {
-    return (
-      rel === '.codegraph' || rel.startsWith('.codegraph/') ||
-      rel === '.git' || rel.startsWith('.git/')
-    );
+    const parts = rel.split('/');
+    return parts.includes('.codegraph') || parts.includes('.git');
   }
 
   /**
